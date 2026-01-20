@@ -1,0 +1,70 @@
+#!/bin/bash
+
+# options -r: recursive, -d: delete, -h: help
+# usage: img2webp [-r] [-d] optional(<quality(2-31: default is 2)>) <file or directory>
+
+print_help() {
+    echo "usage: $0 [-r] [-d] optional(<quality(2-31: default is 2)>) <file or directory>"
+    echo "options:"
+    echo "  -r    recursive mode"
+    echo "  -d    delete mode"
+    echo "  -h    help"
+    echo "example:"
+    echo "  $0 -r 80 images_directory     # convert images in images_directory with quality 80"
+    echo "  $0 -rd images_directory       # convert images in images_directory with quality 2 and delete original files"
+}
+
+quality=2
+recursive_mode=false
+delete_mode=false
+
+while getopts 'rdh' flag; do
+  case "${flag}" in
+    r) recursive_mode=true ;;
+    d) delete_mode=true ;;
+    h)
+        print_help
+        exit 0
+        ;;
+    *) error="unknown option: ${flag}" ;;
+  esac
+done
+
+shift $((OPTIND-1))
+
+if [ $# -eq 0 ]; then
+  print_help
+  exit 0
+elif [ $# -eq 1 ]; then
+  file_path=$1
+elif [ $# -eq 2 ]; then
+  quality=$1
+  file_path=$2
+else
+  echo "error: too many arguments"
+  exit 1
+fi
+
+convert_file() {
+  ffmpeg -i $1 -qscale:v $quality ${1%.*}.jpeg
+
+  if [ $delete_mode = true ]; then
+    rm $1
+  fi
+}
+
+if $recursive_mode && [ -d "$file_path" ]; then
+  filelist=$(find "$file_path" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \));
+  list_len=$(echo "$filelist" | wc -l)
+  count=0
+  for filepath in $filelist;do
+	convert_file "$filepath"
+	count=$((count+1))
+    printf "%d/%d\r" "$count" "$list_len"
+  done
+elif [ -f "$file_path" ]; then
+  convert_file "$file_path"
+else
+  echo "error: $file_path is not a file or directory"
+  exit 1
+fi
