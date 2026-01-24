@@ -1,0 +1,66 @@
+#!/bin/bash
+
+# Gemini CLIを使ってチャットするコマンド
+# デフォルトで日本語で回答する
+
+MODEL="gemini-2.5-flash"
+
+function print_help {
+  echo "使用法: chat [オプション] <質問>"
+  echo ""
+  echo "Gemini CLIを使って質問に回答します（デフォルトで日本語）"
+  echo ""
+  echo "オプション:"
+  echo "  -e, --english  英語で回答"
+  echo "  -i             インタラクティブモードで続行"
+  echo "  -h, --help     このヘルプを表示"
+  echo ""
+  echo "例:"
+  echo "  chat Pythonでフィボナッチ数列を書いて"
+  echo "  chat -e What is the capital of Japan?"
+  echo "  chat -i シェルスクリプトについて教えて"
+}
+
+# オプション解析
+LANG_PROMPT="日本語で回答してください。"
+INTERACTIVE=""
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -h|--help)
+      print_help
+      exit 0
+      ;;
+    -e|--english)
+      LANG_PROMPT=""
+      shift
+      ;;
+    -i)
+      INTERACTIVE="-i"
+      shift
+      ;;
+    *)
+      break
+      ;;
+  esac
+done
+
+# 引数がなければエラー
+if [[ $# -eq 0 ]]; then
+  echo "エラー: 質問を入力してください"
+  print_help
+  exit 1
+fi
+
+# クエリを組み立て
+QUERY="$*"
+if [[ -n "$LANG_PROMPT" ]]; then
+  QUERY="$LANG_PROMPT $QUERY"
+fi
+
+# Gemini CLIを実行
+if [[ -n "$INTERACTIVE" ]]; then
+  npx @google/gemini-cli --model "$MODEL" --prompt-interactive "$QUERY"
+else
+  npx @google/gemini-cli --model "$MODEL" "$QUERY"
+fi
