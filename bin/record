@@ -1,0 +1,36 @@
+#!/bin/bash
+
+print_help() {
+  echo "使用法: $(basename "$0") [ファイル名]"
+  echo "  既定の入力デバイス(マイク)を録音してmp3で保存します。q または Ctrl+C で終了。"
+  echo "引数:"
+  echo "  ファイル名: 保存先。既に存在する場合は上書きします。拡張子.mp3は省略できます。"
+  echo "              省略時は output(N).mp3 (Nは1からの空き番号) に保存します。"
+  echo "  -h: このヘルプメッセージを表示します。"
+}
+
+if [[ "$1" == "-h" ]]; then
+  print_help
+  exit 0
+fi
+
+if [ $# -gt 1 ]; then
+  echo "エラー: 引数が多すぎます。" >&2
+  print_help >&2
+  exit 1
+fi
+
+if [ -n "$1" ]; then
+  output_file=$1
+  [[ "${output_file,,}" == *.mp3 ]] || output_file="$output_file.mp3"
+else
+  n=1
+  while [ -e "output($n).mp3" ]; do
+    n=$((n+1))
+  done
+  output_file="output($n).mp3"
+fi
+
+echo "録音中: $output_file (q または Ctrl+C で終了)"
+exec ffmpeg -hide_banner -loglevel warning -stats -y \
+  -f pulse -i default -c:a libmp3lame -q:a 2 "file:$output_file"
