@@ -1,0 +1,30 @@
+#!/bin/bash
+
+sshcode() {
+    if [[ $# -lt 2 ]]; then
+        echo "Usage: sshcode <host> <path>"
+        echo "  <host>: SSH host to connect to"
+        echo "  <path>: Path to open in VSCode (supports ~ for home directory)"
+        return 1
+    fi
+
+    local host="$1"
+    local path="$2"
+
+    if [[ "$path" == "~"* || "$path" == "$HOME"* ]]; then
+        local home_dir
+        home_dir=$(ssh "$host" 'echo $HOME')
+        path="${home_dir}${path:1}"
+    fi
+
+    echo $path
+    ssh "$host" "[[ -d \"$path\" ]]" 2>/dev/null
+    if [[ $? -ne 0 ]]; then
+        echo "error: directory '$path' does not exist on host '$host'."
+        return 1
+    fi
+
+    code --folder-uri "vscode-remote://ssh-remote+$host/$path"
+}
+
+sshcode $1 $2

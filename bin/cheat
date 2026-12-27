@@ -1,0 +1,36 @@
+#!/bin/bash
+
+case "$1" in
+  tmux)
+    cat << 'EOF'
+tmux チートシート (prefix: C-a)
+─────────────────────────────────
+分割: C-a %（縦）  C-a "（横）
+削除: C-a x / exit    移動: C-a 矢印キー
+サイズ変更: C-a C-矢印キー（繰り返し可）
+窓: C-a c（新規） n/p（次/前） 数字（指定） w（一覧） ,（名変更）
+スクロール: C-a [ → ↑↓ → q終了
+コピー: C-a [ → Space開始 → Enter終了 → C-a ]貼付
+EOF
+    ;;
+  vim)
+    cat << 'EOF'
+vim チートシート
+─────────────────────────────────
+タブ: :tabnew  gt/gT（次/前）  :tabc（閉じる）
+分割: :sp（横） :vs（縦）  C-w h/j/k/l（移動）
+バッファ: :ls  :bn/:bp（次/前）  :bd（削除）
+検索: /pattern  ?pattern  n/N（次/前）  */#（カーソル下）  :noh（ハイライト消）
+置換: :%s/old/new/g  :s/old/new/g（行）  /gc（確認付）
+マーク: ma（設定） 'a（移動） :marks（一覧）
+マクロ: qa（記録開始） q（終了） @a（実行） @@（再実行）
+折畳: zf（作成） zo/zc（開/閉） zR/zM（全開/全閉）
+その他: C-o/C-i（ジャンプ戻/進） gd（定義へ） gf（ファイル開）
+ツリー: Space+e（表示切替） Enter（開く）t(新しいタブで開く) a（新規） d（削除） r（名変） c/x/p（コピー/カット/ペースト） q（閉）
+EOF
+    ;;
+  *)
+    echo "Usage: cheat <command>"
+    echo "Available: tmux, vim"
+    ;;
+esac
