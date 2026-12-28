@@ -5,7 +5,7 @@ print_help() {
   echo "  既定の入力デバイス(マイク)を録音してmp3で保存します。q または Ctrl+C で終了。"
   echo "引数:"
   echo "  ファイル名: 保存先。既に存在する場合は上書きします。拡張子.mp3は省略できます。"
-  echo "              省略時は output(N).mp3 (Nは1からの空き番号) に保存します。"
+  echo "              省略時は outputN.mp3 (Nは1からの空き番号) に保存します。"
   echo "  -h: このヘルプメッセージを表示します。"
 }
 
@@ -25,10 +25,10 @@ if [ -n "$1" ]; then
   [[ "${output_file,,}" == *.mp3 ]] || output_file="$output_file.mp3"
 else
   n=1
-  while [ -e "output($n).mp3" ]; do
+  while [ -e "output$n.mp3" ]; do
     n=$((n+1))
   done
-  output_file="output($n).mp3"
+  output_file="output$n.mp3"
 fi
 
 echo "録音中: $output_file (q または Ctrl+C で終了)"
